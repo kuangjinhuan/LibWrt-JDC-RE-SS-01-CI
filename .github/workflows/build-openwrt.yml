@@ -123,13 +123,6 @@ jobs:
           cp "$GITHUB_WORKSPACE/.config" .config
           make defconfig
 
-      - name: SSH debugging session
-        if: github.event.inputs.ssh == 'true'
-        uses: mxschmitt/action-tmate@v3
-        with:
-          limit-access-to-actor: true
-          detached: false
-
       - name: Read target configuration
         working-directory: ${{ env.FILE_PATH }}
         run: |
