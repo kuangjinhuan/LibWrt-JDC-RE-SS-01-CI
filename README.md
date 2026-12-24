@@ -56,6 +56,6 @@ cp .config /path/to/LibWrt-JDC-RE-SS-01-CI/.config
 ## 注意事项
 
 - `.config` 必须能被上游 Kconfig 解析；工作流会执行 `make defconfig` 自动补全依赖。
-- Release 说明中的默认地址为 `192.168.1.1`，默认密码为空。
+- Release 说明中的默认地址为 `192.168.68.1`，默认密码为空。
 - 定时任务可能因 GitHub 负载而延迟；仓库连续 60 天无活动时 schedule 会被自动停用，需要手动运行一次或重新启用。
 - 不要提交 token、私钥或其他凭据；发布使用内置的 `GITHUB_TOKEN`。

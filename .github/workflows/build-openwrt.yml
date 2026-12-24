@@ -107,6 +107,45 @@ jobs:
           version_log="${version_log//$'\r'/'%0D'}"
           echo "VERSION_LOG=$version_log" >> "$GITHUB_ENV"
 
+      - name: Add extra feeds
+        working-directory: ${{ env.FILE_PATH }}
+        run: |
+          {
+            echo 'src-git istore https://github.com/istoreos/istore.git;main'
+            echo 'src-git app_hub https://github.com/istoreos/istoreos-app-hub.git;main'
+            echo 'src-git bandix https://github.com/timsaya/openwrt-bandix.git;main'
+            echo 'src-git qosmate https://github.com/hudra0/qosmate.git;main'
+            echo 'src-git parentcontrol https://github.com/sirpdboy/luci-app-parentcontrol.git;main'
+            echo 'src-git guest_wifi_js https://github.com/4IceG/luci-app-guest-wifi-js.git;main'
+            echo 'src-git vantage https://github.com/anothaDev/luci-theme-vantage.git;main'
+          } | tee -a feeds.conf.default >> feeds.conf
+
+      - name: Integrate OpenAppFilter master (remove upstream old version)
+        working-directory: ${{ env.FILE_PATH }}
+        run: |
+          rm -rf feeds/packages/net/open-app-filter
+          git clone --depth 1 https://github.com/destan19/OpenAppFilter.git oaf-src
+          mkdir -p feeds/local/oaf
+          cp -r oaf-src/oaf feeds/local/oaf/oaf
+          cp -r oaf-src/open-app-filter feeds/local/oaf/open-app-filter
+          cp -r oaf-src/luci-app-oaf feeds/local/oaf/luci-app-oaf
+          python3 - <<'PY'
+          p = 'feeds/local/oaf/oaf/Makefile'
+          s = open(p).read()
+          s = s.replace('PKG_NAME:=oaf\n', 'PKG_NAME:=oaf\nPKG_VERSION:=7.0.3\nPKG_RELEASE:=1\n', 1)
+          s = s.replace('define Build/Compile', '''define Build/Prepare
+          \tmkdir -p $(PKG_BUILD_DIR)
+          \t$(CP) ./src/* $(PKG_BUILD_DIR)/
+          endef
+
+          define Build/Compile''', 1)
+          open(p, 'w').write(s)
+          p = 'feeds/local/oaf/open-app-filter/Makefile'
+          s = open(p).read().replace('cp -rf ./src/* $(PKG_BUILD_DIR)', 'cp -rf ./src/* $(PKG_BUILD_DIR)/', 1)
+          open(p, 'w').write(s)
+          PY
+          rm -rf oaf-src
+
       - name: Update and install feeds
         working-directory: ${{ env.FILE_PATH }}
         run: |
@@ -226,7 +265,7 @@ jobs:
             - 平台架构: ${{ env.DEVICE_TARGET }} - ${{ env.DEVICE_SUBTARGET }}
             - 固件源码: ${{ env.REPO_URL }}
             - 源码分支: ${{ env.REPO_BRANCH }}
-            - 默认地址: 192.168.1.1
+            - 默认地址: 192.168.68.1
             - 默认密码: 无
 
             ### 版本详情
